@@ -1,26 +1,43 @@
 import CopyButton from "./CopyButton";
 
-const bankFields = [
-  { label: "Account holder name", value: "Alen Thomas" },
-  { label: "Account type", value: "Checking" },
-  { label: "Sort Code", value: "041404" },
-  { label: "Account number", value: "41234432" },
-  { label: "Bank name", value: "The currency cloud" },
-  { label: "Bank address", value: "12 street, the texas hijo building elud 89" },
-];
+type BankAccount = {
+  id: number;
+  bankName: string;
+  currency: string;
+  accountNumber: string;
+  status: string;
+  isDefault: boolean;
+  flag: string;
+  logo: string;
+};
 
-export default function BankDetailsCard() {
+type BankDetailsCardProps = {
+  account: BankAccount;
+};
+
+export default function BankDetailsCard({ account }: BankDetailsCardProps) {
+  const bankFields = [
+    { label: "Bank Name", value: account.bankName },
+    { label: "Currency", value: account.currency },
+    { label: "Account Number", value: account.accountNumber },
+    { label: "Status", value: account.status },
+    { label: "Default", value: account.isDefault ? "Yes" : "No" },
+  ];
+
   return (
-    <section className="rounded-[32px] bg-[#111316] text-white p-6 md:p-8 shadow-[0_30px_55px_rgba(4,4,7,0.55)] border border-white/5">
-      <div className="space-y-5">
+    <section className="rounded-[24px] bg-[#1E1E1E] text-white p-6 space-y-4">
+      <h3 className="text-[15px] font-light tracking-tight text-white/80 mb-2">
+        Account Details
+      </h3>
+      <div className="space-y-4">
         {bankFields.map((field) => (
-          <div key={field.label} className="space-y-2">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 text-sm">
-              <div className="text-white/70">{field.label}</div>
-              <div className="flex items-center gap-3 text-base text-white/90">
-                <span className="break-all">{field.value}</span>
-                <CopyButton value={field.value} />
-              </div>
+          <div key={field.label} className="space-y-1">
+            <p className="text-[11px] uppercase tracking-wide text-white/50">
+              {field.label}
+            </p>
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+              <span className="text-[14px] text-white/90 font-mono">{field.value}</span>
+              <CopyButton value={field.value} />
             </div>
           </div>
         ))}
