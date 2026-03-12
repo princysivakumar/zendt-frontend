@@ -1,42 +1,77 @@
 import BackButton from "./BackButton";
+import GradientBlob from "../icons/GradientBlob";
 import PageContainer from "./PageContainer";
 
-const values = [
-  { title: "Borderless payouts", detail: "Move funds to 150+ countries with a single compliant workflow." },
-  { title: "Realtime visibility", detail: "Track balances, FX conversions, and beneficiaries from one dashboard." },
-  { title: "Human support", detail: "A dedicated success manager is paired with every Zendt business account." },
+const features = [
+  {
+    title: "Global Receivables",
+    detail: "Accept payments from foreign clients with local account details.",
+  },
+  {
+    title: "Multi-Currency Wallets",
+    detail: "Hold, convert, and manage money in multiple currencies.",
+  },
+  {
+    title: "FX Optimization",
+    detail: "Get competitive conversion rates with transparent fees.",
+  },
+  {
+    title: "Smart Invoicing",
+    detail: "Generate invoices with integrated payment links.",
+  },
+  {
+    title: "Settlement Acceleration",
+    detail: "Faster access to your earnings with same-day options.",
+  },
+  {
+    title: "Compliance Ready",
+    detail: "Bank-grade security and verified business onboarding.",
+  },
 ];
 
 export default function AboutPage() {
   return (
-    <PageContainer className="text-white space-y-6">
-      <div className="flex items-center justify-between px-4 pt-12 z-0">
-        <div                      className="absolute opacity-60 blur-2xl -z-10"
-                style={{
-                  right: "82px",
-                  top: "-20px",
-                  width: "321px",
-                  height: "262px", zIndex: "0",
-                  
-                  background:
-                    "radial-gradient(50% 50% at 50% 50%, rgba(255,173,122,0.40) 0%, rgba(93,104,157,0.40) 58.08%, rgba(20,35,55,0.40) 200%)",
-                }}></div>
-         <div className="flex justify-between w-full z-1"><BackButton /></div>
+    <PageContainer className="max-w-2xl text-white space-y-6 pb-28">
+      {/* Top Section */}
+      <div className="flex items-center justify-between px-4 pt-12 z-0 relative">
+        <GradientBlob
+          className="absolute opacity-60 blur-2xl -z-10"
+          style={{
+            right: "82px",
+            top: "-50px",
+            width: "321px",
+            height: "262px",
+            zIndex: "0",
+          }}
+        />
+        <div className="flex justify-between w-full z-1">
+          <BackButton />
+        </div>
       </div>
 
-      <section className="relative rounded-t-[40px] bg-black shadow-[0_35px_65px_rgba(4,4,7,0.55)] p-6 space-y-6">
-        <header className="space-y-2">
-          <h2 className="text-[17px] font-light">About Zendt</h2>
-          <p className="text-sm text-white/70">
+      {/* Main Content Area */}
+      <section className="relative rounded-t-[40px] bg-[#141414] pb-20 p-6 space-y-8 min-h-[80vh]">
+        {/* Header */}
+        <header className="space-y-3 pt-2">
+          <h1 className="text-[28px] font-normal text-white">About Zendt</h1>
+          <p className="text-[15px] text-white/60 leading-relaxed font-light">
             We help global-first companies accept payments anywhere and settle money where it matters.
           </p>
         </header>
 
+        {/* Feature Cards */}
         <div className="space-y-4">
-          {values.map((value) => (
-            <div key={value.title} className="rounded-3xl border border-white/10 bg-[#1E1E1E] p-4">
-              <p className="text-sm uppercase tracking-[0.3em] text-white/50">{value.title}</p>
-              <p className="mt-2 text-base text-white/80">{value.detail}</p>
+          {features.map((feature, index) => (
+            <div 
+              key={index}
+              className="rounded-[24px] bg-[#1C1C1E] p-6 space-y-3"
+            >
+              <h3 className="text-[17px] uppercase tracking-[0.15em] text-white/50 font-light">
+                {feature.title}
+              </h3>
+              <p className="text-[15px] text-white/90 leading-relaxed font-light">
+                {feature.detail}
+              </p>
             </div>
           ))}
         </div>

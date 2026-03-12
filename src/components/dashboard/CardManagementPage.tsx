@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useAvatar } from "../../context/AvatarContext";
 import CreditCard from "../creditCard";
 import PageContainer from "./PageContainer";
@@ -7,27 +8,31 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
+import { dataService } from "../../services/dataService";
+import GradientBlob from "../icons/GradientBlob";
 
-const cards = [
-  {
-    cardNumber: "1234 56** ****",
-    cardHolder: "Roberto Augustus",
-    brandLogo: "/assets/mastercard.png",
-  },
-  {
-    cardNumber: "9876 54** ****",
-    cardHolder: "Crafts of taste",
-    brandLogo: "/assets/visa.svg",
-  },
-  {
-    cardNumber: "4455 11** ****",
-    cardHolder: "Paper Studio",
-    brandLogo: "/assets/amex.svg",
-  },
-];
+type Card = {
+  cardNumber: string;
+  cardHolder: string;
+  brandLogo: string;
+};
 
 export default function CardManagementPage() {
+  const location = useLocation();
+  const initialIndex = (location.state as { initialCardIndex?: number })?.initialCardIndex ?? 0;
+
   const avatarSrc = useAvatar();
+  const [cards, setCards] = useState<Card[]>([]);
+  const [selectedCardIndex, setSelectedCardIndex] = useState(initialIndex);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const data = await dataService.getCards();
+      setCards(data);
+    };
+    fetchData();
+  }, []);
+
   const transactionsByCard = useMemo(
     () => [
       [
@@ -47,8 +52,55 @@ export default function CardManagementPage() {
     ],
     [avatarSrc]
   );
-  const currentCard = cards[0];
-  const currentTransactions = transactionsByCard[0] ?? [];
+  
+  // Handle case where cards are loading
+  if (cards.length === 0) {
+    return (
+      <PageContainer className="text-white space-y-8">
+        <div className="px-6 pt-10 animate-pulse">
+          {/* Header Skeleton */}
+          <div className="h-8 w-64 bg-white/10 rounded-lg mb-5" />
+
+          {/* Card Carousel Skeleton */}
+          <div className="flex items-stretch gap-3 w-full mb-5">
+            <div className="flex-1">
+              <div className="w-full max-w-[520px] mx-auto aspect-[16/10] bg-white/10 rounded-2xl" />
+            </div>
+            <div className="w-12 bg-white/5 rounded-[10px]" />
+          </div>
+
+          {/* Transactions Skeleton */}
+          <div className="rounded-[19px] p-8 mb-9 bg-[#161616] border border-white/5">
+            <div className="flex flex-col gap-4 mb-6">
+              <div className="h-6 w-48 bg-white/10 rounded-lg" />
+              <div className="flex justify-between">
+                <div className="h-4 w-24 bg-white/5 rounded" />
+                <div className="h-4 w-16 bg-white/5 rounded" />
+              </div>
+              <div className="h-px bg-white/10 w-full" />
+            </div>
+
+            <div className="space-y-6">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="space-y-2">
+                      <div className="h-5 w-32 bg-white/10 rounded" />
+                      <div className="h-3 w-20 bg-white/5 rounded" />
+                    </div>
+                  </div>
+                  <div className="h-5 w-16 bg-white/10 rounded" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </PageContainer>
+    );
+  }
+
+  const currentCard = cards[selectedCardIndex];
+  const currentTransactions = transactionsByCard[selectedCardIndex] ?? [];
 
   return (
     <PageContainer className="text-white space-y-8">
@@ -61,10 +113,12 @@ export default function CardManagementPage() {
         <div className="flex items-stretch gap-3 w-full mb-5">
           <div className="flex-1">
             <Swiper
+              initialSlide={initialIndex}
               modules={[Navigation]}
               slidesPerView={1}
               spaceBetween={16}
               className="card-swiper"
+              onSlideChange={(swiper) => setSelectedCardIndex(swiper.activeIndex)}
             >
               {cards.map((card) => (
                 <SwiperSlide key={card.cardNumber} className="!w-full">
@@ -98,7 +152,7 @@ export default function CardManagementPage() {
                   <path
                     d="M0.5 0.5L7.67158 7.67158C9.23367 9.23367 9.23367 11.7663 7.67157 13.3284L0.5 20.5"
                     stroke="#5B5B5B"
-                    stroke-linecap="round"
+                    strokeLinecap="round"
                   />
                 </svg>
               }
@@ -110,35 +164,37 @@ export default function CardManagementPage() {
           </div>
         </div>
 
-        <section className="rounded-[32px] bg-[#0f1115]/90 border border-white/10 shadow-[0_25px_45px_rgba(4,4,7,0.55)] p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm uppercase tracking-[0.35em] text-white/60">
-                Recent transactions
-              </p>
-              <p className="text-xs text-white/60">Linked to this card</p>
+        <section className="relative overflow-hidden rounded-[19px] p-8 mb-9 text-left text-white bg-[#161616]">
+          <GradientBlob
+            className="absolute opacity-30 blur-2xl -z-10"
+            style={{
+              right: "-100px",
+              top: "-50px",
+              width: "321px",
+              height: "262px",
+              zIndex: "0",
+            }}
+          />
+          <header className="flex flex-col gap-2 mb-6">
+            <h3 className="text-xl font-light">Recent transaction</h3>
+            <div className="flex items-center justify-between text-xs uppercase tracking-[0.35em] text-gray-400">
+              <span>THIS MONTH</span>
+              <span className="text-emerald-400">
+                $
+                {currentTransactions
+                  .reduce((sum, tx) => sum + tx.amount, 0)
+                  .toFixed(0)}
+              </span>
             </div>
-            <p className="text-emerald-300 text-sm font-semibold">
-              $
-              {currentTransactions
-                .reduce((sum, tx) => sum + tx.amount, 0)
-                .toFixed(0)}
-            </p>
-          </div>
+            <hr className="border-t border-white/10" />
+          </header>
 
           <ul className="space-y-4">
             {currentTransactions.map((tx) => (
-              <li key={tx.id} className="flex items-center justify-between">
+              <li key={tx.id} className="flex items-center justify-between text-sm text-gray-200">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-2xl bg-black/60 overflow-hidden">
-                    <img
-                      src={tx.avatar}
-                      alt={tx.name}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
                   <div>
-                    <p className="text-base">{tx.name}</p>
+                    <p className="text-base text-white">{tx.name}</p>
                     <p className="text-xs text-white/60">
                       ••• {currentCard.cardNumber.slice(-4)}
                     </p>

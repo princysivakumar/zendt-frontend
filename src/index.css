@@ -1,11 +1,16 @@
+@import url('https://api.fontshare.com/v2/css?f[]=clash-display@200,300,400,500,600,700&display=swap');
 @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap");
 @import "tailwindcss";
 
 :root {
-  font-family: "Cairo", sans-serif;
+  font-family: 'Clash Display', sans-serif;
   font-style: normal;
   font-weight: 300;
   line-height: normal;
+}
+
+.font-cairo {
+  font-family: "Cairo", sans-serif;
 }
 
 body {
@@ -13,4 +18,94 @@ body {
   font-style: inherit;
   font-weight: inherit;
   line-height: inherit;
+  background-color: #141414;
+  color: white;
+}
+
+/* Native App Styles - Prevent website-like behaviors */
+* {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+html {
+  /* Prevent pull-to-refresh */
+  overscroll-behavior-y: none;
+  overscroll-behavior-x: none;
+  /* Prevent bounce/elastic scrolling */
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  /* iPhone specific: Use full viewport height including safe areas */
+  height: 100vh;
+  height: -webkit-fill-available;
+}
+
+body {
+  user-select: none;
+  -webkit-user-select: none;
+  /* Prevent pull-to-refresh and overscroll */
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  overscroll-behavior-x: none;
+  /* Enable smooth scrolling within body */
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  /* Fill viewport */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* iPhone specific: Use full available height */
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+}
+
+#root {
+  /* Prevent overscroll on root */
+  overscroll-behavior: none;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* iPhone specific: Ensure content fits in viewport */
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+}
+
+/* Allow text selection in input fields */
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Smooth scrolling */
+* {
+  scroll-behavior: smooth;
+}
+
+/* Hide scrollbar but keep functionality */
+::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* iPhone specific: Prevent content from being pushed down by status bar */
+@supports (-webkit-touch-callout: none) {
+  /* This targets iOS Safari specifically */
+  body {
+    height: 100vh;
+    height: -webkit-fill-available;
+  }
+  
+  #root {
+    height: 100vh;
+    height: -webkit-fill-available;
+  }
 }
